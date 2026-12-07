@@ -4,6 +4,14 @@
 
 <p align="center"><em>Korrektur</em> is German for “correction” and for the proofreading pass on a manuscript, red pen in hand.</p>
 
+<table align="center">
+<tr>
+<td align="center"><img src="pics/desktop.webp" width="600" alt="A paper open in Korrektur on the Mac: tracked changes in red and green, the accept/reject menu open on one of them, and comment cards below the paragraphs"><br><sub><b>On the Mac</b> · click a change to accept or reject it</sub></td>
+<td align="center"><img src="pics/phone.webp" width="200" alt="The same paper on an iPhone: a numbered equation, a tracked change in the results and a figure"><br><sub><b>On the iPhone</b> · same paper, served by the Mac</sub></td>
+</tr>
+</table>
+<p align="center"><sub>The paper in the pictures is <a href="examples/demo.tex"><code>examples/demo.tex</code></a>, made up for trying Korrektur.</sub></p>
+
 Read, edit and comment on a LaTeX paper as a rendered page, with tracked changes written into the `.tex` itself. The marks are the commands of the LaTeX [`changes`](https://ctan.org/pkg/changes) package, so the file compiles with or without that package. Everything runs on your Mac. The iPhone, iPad or another computer on your network can use the same pages, while the files and the building stay on the Mac.
 
 ## Features
@@ -76,6 +84,10 @@ python3 $K service uninstall
 
 Settings (sharing, folder, keep awake, port) are in `~/Library/Application Support/Korrektur/settings.json`, shared by the app and the background server.
 
+### Try it
+
+Open `examples/demo.tex`: a short made-up paper with tracked changes from two reviewers, comments, maths, a figure and a table.
+
 ### From the command line, without the app
 
 ```sh
@@ -138,6 +150,8 @@ The build uses a shared Swift module cache at `~/may/app/swift-module-cache`, wh
 
 To make a release build, run `scripts/release.sh`. It builds one universal app for Apple silicon and Intel, signs it ad hoc and zips it to `.build/dist/Korrektur-<version>.zip`. The version comes from `Resources/Info.plist`.
 
+`scripts/readme_pics.sh` retakes the README pictures from `examples/demo.tex` (offscreen, with `scripts/screenshot.swift`; needs `brew install webp`).
+
 `scripts/icons.sh` redraws the icon (`scripts/make_icon.swift`) in every size: `Resources/AppIcon.icns`, `pics/icon.png` and the iPhone/iPad home-screen icons in `server/icons/`.
 
 Tests: `python3 server/test_marks.py`.
@@ -157,7 +171,8 @@ Korrektur used to be called TEdit. On its first launch it takes over TEdit's set
 | `server/test_marks.py` | tests |
 | `Sources/Korrektur/` | the Mac app: windows, menus, starting the server or using the background one |
 | `Resources/` | `Info.plist` and the app icon |
-| `scripts/` | `bundle.sh` (assembles the app), `release.sh`, `icons.sh`, `make_icon.swift` |
+| `scripts/` | `bundle.sh` (assembles the app), `release.sh`, `icons.sh`, `make_icon.swift`, `readme_pics.sh`, `screenshot.swift` |
+| `examples/` | a made-up paper with tracked changes and comments, to try Korrektur on |
 
 ## License
 

@@ -1,0 +1,80 @@
+% A made-up paper for trying Korrektur (and for the README pictures).
+% The places, numbers and references are invented.
+\documentclass[11pt]{article}
+\usepackage[numbers]{natbib}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{changes}
+
+\title{Seasonal patterns in urban bicycle traffic: evidence from two cities}
+\author{M. Berg and J. Sommer}
+
+\definechangesauthor[name={Mara Berg}]{MB}
+\definechangesauthor[name={Jonas Sommer}]{JS}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cycling volumes rise and fall with the seasons, but by how much differs
+between cities. We fit a simple harmonic model to \replaced[id=MB]{four}{three}
+years of counter data from two cities and find that the summer peak in
+Northport is twice as large as in Southvale.
+\end{abstract}
+
+\section{Introduction}
+
+Bicycle counters now record traffic every few minutes in many cities,
+which makes it possible to compare seasonal patterns directly.\citep{hale2021}
+Earlier work \deleted[id=JS]{mostly }looked at single cities and attributed the
+\highlight[id=MB,comment={Do we mean temperature or daylight? Both are in the model.}]{winter decline to the weather}.\citep{okafor2019,lind2023}
+Here we ask how much of the difference between two cities\added[id=JS]{ with similar climates} is left once
+the weather is taken into account.
+
+\section{Methods}
+
+\paragraph{Data} We used counts from 24 automatic counters in Northport and 17 in
+Southvale, aggregated to daily totals between 2021 and 2024.\comment[id=JS]{Add the counter map to the appendix.}
+
+\paragraph{Model} The expected number of trips on day $t$ is
+\begin{equation}
+  \log \mu_t = \beta_0 + a \sin \omega t + b \cos \omega t + \gamma x_t,
+  \label{eq:model}
+\end{equation}
+where $\omega = 2\pi/365$ and $x_t$ is the daily mean temperature. The amplitude of the seasonal cycle is
+$A = \sqrt{a^2 + b^2}$, reported with a 95\% interval.
+
+\section{Results}
+
+Figure~\ref{fig:trips} shows the daily trips in both cities. The seasonal amplitude
+in Northport is \replaced[id=MB]{0.52}{0.49} on the log scale, against 0.26 in Southvale
+(table~\ref{tab:fit}), so the summer peak in Northport is about twice as large.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_trips}
+  \caption{Daily bicycle trips in Northport and Southvale, averaged over 2021--2024.}
+  \label{fig:trips}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Fitted seasonal amplitude $A$ and temperature effect $\gamma$ (95\% intervals).}
+  \label{tab:fit}
+  \begin{tabular}{lcc}
+    \hline
+    City & $A$ & $\gamma$ \\
+    \hline
+    Northport & 0.52 (0.48--0.56) & 0.031 (0.027--0.035) \\
+    Southvale & 0.26 (0.22--0.30) & 0.018 (0.014--0.022) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{thebibliography}{3}
+\bibitem{hale2021} R. Hale. Counting cyclists: a review of automatic counters. \emph{Transport Notes} 12:44--58, 2021.
+\bibitem{okafor2019} C. Okafor and P. Lind. Weather and the daily cyclist. \emph{Urban Mobility} 7:101--115, 2019.
+\bibitem{lind2023} P. Lind. Seasonality in active travel. \emph{Journal of Imaginary Cities} 3:1--20, 2023.
+\end{thebibliography}
+
+\end{document}
