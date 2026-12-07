@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$pagetitle$</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f1d1a; --muted:#7a756c; --rule:#e4e0d8; --accent:#2d5b8a; --accent-soft:#c9d9ea;
+  --gutter-fg:#a8a296; --ph-bg:#fff1c2; --ph-fg:#6b4e00; --abs-bg:#f3f0ea; --hover:#f1eee7; --edit-bg:#fff;
+  --amber:#d9a21b; --note-bg:#fff7da; --note-rule:#ecd58a; --ins:#1f7a3d; --ins-bg:#e3f4e8; --del:#a33a2a; --del-bg:#fbe6e2;
+  --ui:Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --fg:#e7e3db; --muted:#9a948a; --rule:#34312c; --accent:#8db8e8; --accent-soft:#2c4560;
+    --gutter-fg:#5f5a52; --ph-bg:#4a3b10; --ph-fg:#ffd978; --abs-bg:#24221f; --hover:#23211e; --edit-bg:#211f1c;
+    --amber:#e0b040; --note-bg:#2e2815; --note-rule:#5c4c1c; --ins:#7fd69a; --ins-bg:#173322; --del:#f0a090; --del-bg:#3b1d18; }
+  figure img{ background:#fff; border-radius:4px; padding:6px; }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0; color:var(--fg); background:var(--bg);
+  font-family:"Source Serif 4", Georgia, serif; font-size:17px; line-height:1.62;
+  font-optical-sizing:auto; -webkit-font-smoothing:antialiased;}
+main{max-width:44rem; margin:0 auto; padding:1.4rem 1.25rem 6rem;}
+button{font:inherit; color:inherit}
+
+/* ---- toolbar ---- */
+#bar{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border-bottom:1px solid var(--rule);
+  font:12px/1.3 var(--ui); color:var(--muted);}
+#bar .in{max-width:44rem; margin:0 auto; padding:.5rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .8rem}
+#bar b{color:var(--fg); font-weight:600}
+.seg{display:inline-flex; border:1px solid var(--rule); border-radius:6px; overflow:hidden}
+.seg button{border:0; background:none; padding:.28rem .7rem; cursor:pointer; color:var(--muted); font-weight:500}
+.seg button.on{background:var(--fg); color:var(--bg)}
+.seg button:disabled{opacity:.45; cursor:not-allowed}
+#pend.has{border-color:var(--amber); color:var(--fg)}
+#status{margin-left:auto; white-space:nowrap}
+#status.err{color:var(--del)}
+#hint{display:none; width:100%; font-size:11.5px}
+.editing #hint{display:block}
+#panel{position:sticky; top:2.6rem; z-index:19; max-width:44rem; margin:0 auto; padding:0 1.25rem}
+#panel .box{background:var(--edit-bg); border:1px solid var(--rule); border-radius:8px; box-shadow:0 8px 28px rgba(0,0,0,.12);
+  font:12.5px/1.45 var(--ui); max-height:60vh; overflow:auto; padding:.4rem 0}
+#panel .row{display:flex; gap:.6rem; padding:.45rem .9rem; cursor:pointer; align-items:baseline}
+#panel .row:hover{background:var(--hover)}
+#panel .row .k{flex:none; font-weight:600; color:var(--muted); width:3.2rem; font-variant-numeric:tabular-nums}
+#panel .row .v{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#panel .foot{border-top:1px solid var(--rule); padding:.55rem .9rem .3rem; color:var(--muted)}
+#panel .empty{padding:.6rem .9rem; color:var(--muted)}
+
+/* ---- document ---- */
+h1.title{position:relative; font-size:1.65rem; line-height:1.25; font-weight:600; margin:0 0 .4rem; letter-spacing:-.01em}
+.author{margin:0 0 1.4rem; color:var(--muted); font-style:italic}
+.abstract{background:var(--abs-bg); border-radius:6px; padding:.9rem 1.1rem .4rem; margin:0 0 2rem; font-size:.95rem}
+.abstract h2{border-top:0; padding-top:0; font-family:var(--ui); font-size:.72rem; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); margin:0 0 .4rem; font-weight:600}
+.abstract p{margin:0 0 .6rem}
+h2,h3{font-weight:600; line-height:1.3; scroll-margin-top:3.5rem}
+h2{font-size:1.3rem; margin:2.4rem 0 .6rem; padding-top:.4rem; border-top:1px solid var(--rule)}
+h3{font-size:1.06rem; margin:1.6rem 0 .3rem}
+.secnum{color:var(--muted); font-weight:500; margin-right:.55em; font-variant-numeric:tabular-nums}
+p, figcaption, caption{margin:0 0 .9rem; position:relative}
+li{position:relative}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+sup{line-height:0; font-size:.68em; font-family:var(--ui)}
+sup a{color:var(--accent)}
+.ln{position:absolute; left:-3.3rem; width:2.6rem; text-align:right; padding:0 .15rem; border:0; background:none;
+  font:500 11px/1.62rem var(--ui); color:var(--gutter-fg); cursor:pointer; font-variant-numeric:tabular-nums; margin-top:.05rem;
+  user-select:none; -webkit-user-select:none}
+.ln:hover,.ln.hit{color:var(--accent); text-decoration:underline}
+.abstract .ln{left:-4.4rem}
+/* line numbers stay in the page (they tie each paragraph to its .tex lines) but are not shown */
+.ln{display:none !important}
+#blkbtn{position:absolute; z-index:15; width:26px; height:18px; padding:0; border:1px solid var(--rule); border-radius:6px; background:var(--edit-bg);
+  color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#blkbtn:hover, #blkbtn.on{color:var(--accent); border-color:var(--accent-soft)}
+#blkbtn .i{width:16px; height:16px}
+#tocbox{position:fixed; z-index:31; top:3.2rem; left:50%; transform:translateX(-50%); width:min(26rem, calc(100vw - 1.5rem));
+  max-height:70vh; overflow:auto; background:var(--edit-bg); border:1px solid var(--rule); border-radius:9px; box-shadow:0 8px 24px rgba(0,0,0,.18); font:13px/1.35 var(--ui); padding:.35rem}
+#tocbox a{display:flex; gap:.55rem; padding:.42rem .6rem; border-radius:6px; color:var(--fg); text-decoration:none}
+#tocbox a:hover{background:var(--hover)}
+#tocbox a.cur{background:var(--hover); font-weight:600}
+#tocbox a .n{flex:none; min-width:2.1rem; color:var(--muted); font-variant-numeric:tabular-nums}
+#tocbox a.l3{padding-left:1.5rem; font-size:12.5px}
+#tocbox .hd{color:var(--muted); font-size:11px; letter-spacing:.06em; text-transform:uppercase; padding:.4rem .6rem .25rem}
+h1.title .ln{line-height:1.25; margin-top:.35rem}
+figcaption .ln, caption .ln{line-height:1.5rem}
+.ph{background:var(--ph-bg); color:var(--ph-fg); border-radius:3px; padding:0 .2em; font-size:.85em; font-family:var(--ui); white-space:nowrap}
+figure{margin:1.8rem 0; padding:0; scroll-margin-top:3.5rem}
+figure img{display:block; max-width:100%; height:auto; margin:0 auto}
+figcaption{font-size:.86rem; line-height:1.5; margin-top:.6rem}
+mjx-container[display="true"]{overflow-x:auto; overflow-y:hidden; margin:1rem 0 !important}
+/* keep wide maths inside the page on phones: MathJax's hidden accessibility copy is
+   absolutely positioned and would otherwise widen the page */
+mjx-container{position:relative}
+span.math.display{display:block; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch}
+mjx-assistive-mml{max-width:100% !important; overflow:hidden !important}
+html, body{overflow-x:clip}
+.tablewrap{overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch}
+img, svg{max-width:100%}
+table{border-collapse:collapse; width:100%; font-size:.82rem; line-height:1.4; margin:.6rem 0 1.8rem; font-family:var(--ui)}
+table caption{caption-side:top; text-align:left; font-family:"Source Serif 4", Georgia, serif; font-size:.86rem; margin-bottom:.5rem}
+thead th{border-top:1.5px solid var(--fg); border-bottom:1px solid var(--fg); text-align:left; padding:.35rem .4rem}
+tbody td{padding:.3rem .4rem; vertical-align:top; border-bottom:1px solid var(--rule)}
+tbody tr:last-child td{border-bottom:1.5px solid var(--fg)}
+ol{padding-left:1.8rem}
+ol li{font-size:.86rem; line-height:1.45; margin-bottom:.35rem}
+ol li:target{background:var(--ph-bg)}
+
+/* ---- editing ---- */
+.editing .blk[contenteditable="true"]{cursor:text; border-radius:4px; transition:background .12s}
+.editing .blk[contenteditable="true"]:hover{background:var(--hover); box-shadow:0 0 0 .35rem var(--hover)}
+.blk:focus{outline:none; background:var(--edit-bg) !important; box-shadow:0 0 0 .35rem var(--edit-bg), 0 0 0 calc(.35rem + 1.5px) var(--accent-soft) !important}
+.blk.edited{box-shadow:-.85rem 0 0 -.62rem var(--amber)}
+.editing .blk.edited:hover{box-shadow:-.85rem 0 0 -.62rem var(--amber), 0 0 0 .35rem var(--hover)}
+.blk.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,40%{background:var(--note-bg)}100%{background:transparent}}
+.blk-ui{font:12.5px/1.45 var(--ui); margin:-.45rem 0 1.1rem; display:flex; flex-direction:column; gap:.4rem}
+.blk-ui:empty{display:none}
+.card{border:1px solid var(--rule); border-radius:7px; padding:.5rem .7rem; background:var(--edit-bg)}
+.card.note{background:var(--note-bg); border-color:var(--note-rule)}
+.card .hd{display:flex; align-items:center; gap:.5rem; color:var(--muted); font-weight:500}
+.card .hd .tag{font-weight:600; color:var(--fg)}
+.card .hd .acts{margin-left:auto; display:flex; gap:.25rem}
+.card .bd{margin-top:.3rem}
+.card .quote{font-style:italic; color:var(--muted); border-left:2px solid var(--note-rule); padding-left:.5rem; margin:.25rem 0}
+.lnk{border:0; background:none; padding:.1rem .35rem; border-radius:4px; color:var(--accent); cursor:pointer; font-weight:500}
+.lnk:hover{background:var(--hover)}
+.btn{border:1px solid var(--rule); background:var(--bg); border-radius:6px; padding:.3rem .7rem; cursor:pointer; font-weight:500}
+.btn.pri{background:var(--fg); color:var(--bg); border-color:var(--fg)}
+.diff{font-family:"Source Serif 4", Georgia, serif; font-size:13.5px; line-height:1.5; word-wrap:break-word}
+.diff del{color:var(--del); background:var(--del-bg); text-decoration:line-through; border-radius:2px}
+.diff ins{color:var(--ins); background:var(--ins-bg); text-decoration:none; border-radius:2px}
+.diff .gap{color:var(--muted)}
+.warn{color:var(--del)}
+textarea{width:100%; border:1px solid var(--rule); border-radius:6px; padding:.45rem .55rem; background:var(--bg); color:var(--fg);
+  font:12.5px/1.5 var(--ui); resize:vertical}
+textarea.src{font:12px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; white-space:pre; overflow-x:auto}
+textarea:focus{outline:2px solid var(--accent-soft); outline-offset:0}
+.formrow{display:flex; gap:.4rem; justify-content:flex-end; margin-top:.4rem; align-items:center}
+.formrow .sp{margin-right:auto; color:var(--muted); font-size:11.5px}
+pre.srcview{margin:.3rem 0 0; font:11.5px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-word;
+  background:var(--bg); border:1px solid var(--rule); border-radius:5px; padding:.4rem .5rem; max-height:16rem; overflow:auto}
+#menu, #menu2, #selbtn{position:fixed; z-index:30; font:12.5px var(--ui)}
+#menu, #menu2{background:var(--edit-bg); border:1px solid var(--rule); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.14); padding:.25rem; min-width:11rem}
+#menu button, #menu2 button{display:block; width:100%; text-align:left; border:0; background:none; padding:.4rem .6rem; border-radius:5px; cursor:pointer}
+#menu button:hover, #menu2 button:hover{background:var(--hover)}
+#menu .sub, #menu2 .sub{color:var(--muted); font-size:11px; padding:.25rem .6rem .15rem}
+#selbtn{background:var(--fg); color:var(--bg); border:0; border-radius:6px; padding:.3rem .6rem; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.18); font-weight:500}
+#toast{position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%) translateY(1rem); opacity:0; z-index:40;
+  background:var(--fg); color:var(--bg); font:500 12px var(--ui); padding:.45rem .8rem; border-radius:6px; transition:all .18s ease; pointer-events:none}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+/* ---- tracked changes ---- */
+ins.tc{color:var(--ins); background:var(--ins-bg); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; border-radius:2px; cursor:pointer}
+del.tc{color:var(--del); background:var(--del-bg); text-decoration:line-through; border-radius:2px; cursor:pointer}
+mark.tc{background:var(--note-bg); color:inherit; box-shadow:0 1px 0 var(--amber); border-radius:2px; cursor:pointer}
+.tc.cm{display:inline-block; width:.85em; height:.85em; margin:0 .12em; vertical-align:.05em; border-radius:50% 50% 50% 0; background:var(--amber); cursor:pointer}
+.tc.cm.sel, ins.tc.sel, del.tc.sel, mark.tc.sel{outline:2px solid var(--accent-soft); outline-offset:1px}
+body.v-final del.tc, body.v-original ins.tc, body.v-final .tc.cm, body.v-original .tc.cm{display:none}
+body.v-final ins.tc, body.v-original del.tc, body.v-final mark.tc, body.v-original mark.tc{color:inherit; background:none; text-decoration:none; box-shadow:none; cursor:auto}
+body.v-final .tcards, body.v-original .tcards{display:none}
+.tc.res-accept, .tc.res-reject, .tc.res-resolve{opacity:.45}
+.tc.res-accept::after, .tc.res-reject::after{font:600 9px var(--ui); vertical-align:super; margin-left:1px}
+.tc.res-accept::after{content:"✓"} .tc.res-reject::after{content:"✗"}
+.card.cmt{background:var(--note-bg); border-color:var(--note-rule)}
+.card.cmt.done{opacity:.55}
+.card .who{font-weight:600; color:var(--fg)}
+.editing .blk.noloc{opacity:.75; cursor:not-allowed}
+.blk.err{box-shadow:-.85rem 0 0 -.62rem var(--del)}
+#bar label{display:inline-flex; gap:.3rem; align-items:center; cursor:pointer}
+body:not(.editing) #trk{display:none}
+#home{font-weight:500}
+#save:disabled{opacity:.4; cursor:not-allowed}
+#authorbox{position:fixed; z-index:31; top:3.2rem; left:50%; transform:translateX(-50%); font:12.5px var(--ui); width:min(28rem, calc(100vw - 2rem))}
+#authorbox .card{box-shadow:0 8px 24px rgba(0,0,0,.14)}
+#authorbox input, .card input{border:1px solid var(--rule); border-radius:6px; padding:.3rem .45rem; background:var(--bg); color:var(--fg); font:inherit}
+#banner{position:fixed; left:50%; top:3.2rem; transform:translateX(-50%); z-index:32; background:var(--fg); color:var(--bg); font:500 12.5px var(--ui); padding:.5rem .8rem; border-radius:7px; box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#banner button{margin-left:.6rem; background:var(--bg); color:var(--fg); border:0; border-radius:5px; padding:.2rem .55rem; cursor:pointer; font-weight:600}
+.xref, .cite{white-space:nowrap}
+
+/* ---- icon toolbar ---- */
+.i{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; display:block}
+.ib{display:inline-flex; align-items:center; gap:.3rem; border:1px solid var(--rule); background:none; border-radius:7px; padding:.3rem .45rem; cursor:pointer; color:var(--muted); font:600 12px var(--ui); text-decoration:none; position:relative}
+.ib:hover{color:var(--fg); background:var(--hover); text-decoration:none}
+.ib:disabled{opacity:.4; cursor:not-allowed; background:none}
+.seg button{padding:.3rem .5rem; display:inline-flex; align-items:center}
+#bar .in{gap:.4rem .45rem}
+#fname{min-width:0; flex:1 1 9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#bar .sp{flex:0 0 0}
+#trk input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none}
+#trk .rec{fill:none}
+#trk:has(input:checked){color:var(--del); border-color:color-mix(in srgb, var(--del) 45%, var(--rule))}
+#trk:has(input:checked) .rec{fill:currentColor}
+#trk:has(input:focus-visible){outline:2px solid var(--accent-soft)}
+#whoid:empty{display:none}
+#pendn{position:absolute; top:-.45rem; right:-.45rem; min-width:1.1rem; height:1.1rem; padding:0 .25rem; border-radius:.55rem; background:var(--amber); color:#1f1d1a; font:700 10.5px/1.1rem var(--ui); text-align:center}
+#pendn:empty{display:none}
+#pend.has{border-color:var(--amber); color:var(--fg)}
+#pend.has::before{display:none}
+#save.pri{background:var(--fg); color:var(--bg); border-color:var(--fg)}
+#save.pri:disabled{background:none; color:var(--muted); border-color:var(--rule)}
+#status{font-size:11.5px}
+#sharebox{position:fixed; z-index:31; top:3.4rem; left:50%; transform:translateX(-50%); font:12.5px/1.45 var(--ui); width:min(22rem, calc(100vw - 1.5rem))}
+#sharebox .card{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#share-body{margin-top:.5rem; text-align:center}
+#share-body .qr{background:#fff; padding:10px; border-radius:8px; display:inline-block; width:220px; height:220px}
+#share-body .qr svg{width:100%; height:100%; display:block}
+#share-body .url{font:11px/1.4 "JetBrains Mono", ui-monospace, Menlo, monospace; word-break:break-all; margin:.6rem 0 .4rem; user-select:all; -webkit-user-select:all}
+#share-body .alt{color:var(--muted); font-size:11px; word-break:break-all}
+#share-body p{color:var(--muted); margin:.4rem 0; text-align:left}
+@media (max-width:560px){
+  #saved, #status{display:none}
+  #bar .in{padding:.4rem .6rem; gap:.35rem .3rem}
+  #fname{flex:1 1 calc(100% - 5.5rem)}
+  .ib{padding:.28rem .3rem} .seg button{padding:.28rem .32rem}
+  .i{width:16px; height:16px}
+}
+
+/* ---- comment / LaTeX sheet ---- */
+#sheetbg{position:fixed; inset:0; z-index:39; background:rgba(0,0,0,.28)}
+#sheet{position:fixed; z-index:40; left:50%; transform:translateX(-50%); top:4rem; width:min(40rem, calc(100vw - 1rem));
+  display:flex; flex-direction:column; font:12.5px/1.45 var(--ui)}
+#sheet .card{display:flex; flex-direction:column; min-height:0; max-height:100%; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:.6rem .75rem}
+#sheet .quote{max-height:4.5em; overflow:auto}
+#sheet textarea{flex:1 1 auto; min-height:5.5rem; font-size:16px; margin-top:.3rem}
+#sheet textarea.src{font-size:13px; min-height:9rem}
+.blk.target{background:var(--note-bg); box-shadow:0 0 0 .35rem var(--note-bg); border-radius:4px}
+@media (max-width:560px){ #sheet .formrow .sp{display:none} }
+
+.blk.deleting{text-decoration:line-through; text-decoration-color:var(--del); color:var(--muted); opacity:.75}
+h2.blk, h3.blk, h4.blk, h5.blk, h6.blk{border-radius:4px}
+
+ins.tc.tc-ed{cursor:text}
+ins.tc.medited{outline:1.5px dashed var(--ins); outline-offset:1px}
+
+#selbtn.bar{left:50%; transform:translateX(-50%); top:auto; bottom:calc(14px + env(safe-area-inset-bottom)); padding:.75rem 1.2rem; border-radius:999px;
+  font:600 15px var(--ui); box-shadow:0 6px 22px rgba(0,0,0,.28); white-space:nowrap}
+#sheet input#sheet-initials{font-size:16px}
+
+/* ---- Mac app without a title bar: room for the window buttons ---- */
+body.inapp #bar .in{max-width:none}
+/* ---- figures: expand and zoom ---- */
+figure.zfig{position:relative}
+.figx{position:absolute; top:.4rem; right:.4rem; z-index:2; width:32px; height:32px; border-radius:8px; border:1px solid var(--rule);
+  background:color-mix(in srgb, var(--edit-bg) 88%, transparent); color:var(--fg); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; opacity:0; transition:opacity .15s; box-shadow:0 2px 8px rgba(0,0,0,.12)}
+figure.zfig:hover .figx, .figx:focus-visible{opacity:1}
+@media (pointer: coarse){ .figx{opacity:.85} }
+figure.zfig img{cursor:zoom-in}
+html.fvopen, html.fvopen body{overflow:hidden}
+#figview{position:fixed; inset:0; z-index:60; background:#121212; display:flex; flex-direction:column}
+#figview .fvstage{flex:1; position:relative; overflow:hidden; touch-action:none; cursor:grab}
+#figview .fvstage:active{cursor:grabbing}
+#figview .fvstage img{position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; background:#fff; border-radius:4px; user-select:none; -webkit-user-drag:none}
+#figview .fvbar{position:absolute; top:calc(12px + env(safe-area-inset-top)); right:14px; display:flex; gap:4px; align-items:center;
+  background:rgba(40,40,40,.85); border-radius:10px; padding:4px; font:600 13px var(--ui); color:#eee}
+#figview .fvbar button{border:0; background:none; color:#eee; min-width:34px; height:32px; border-radius:7px; cursor:pointer; font:600 15px var(--ui)}
+#figview .fvbar button:hover{background:rgba(255,255,255,.12)}
+#figview .fvpct{min-width:3.2em; text-align:center; font-variant-numeric:tabular-nums; color:#bbb; font-size:12px}
+#figview .fvcap{color:#ccc; font:13px/1.45 var(--ui); padding:.6rem 1rem calc(.8rem + env(safe-area-inset-bottom)); max-height:22vh; overflow:auto; text-align:center}
+#figview .fvcap:empty{display:none}
+.pbreak{color:var(--ins); font:600 .8em var(--ui); margin-left:.15em; user-select:none; -webkit-user-select:none}
+
+/* ---- previews of citations and cross-references ---- */
+#refpop{position:absolute; z-index:45; width:min(28rem, calc(100vw - 16px)); max-height:min(60vh, 28rem); overflow:auto;
+  background:var(--edit-bg); color:var(--fg); border:1px solid var(--rule); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.18);
+  padding:.65rem .8rem .55rem; font-size:14px; line-height:1.5}
+#refpop .rphd{font:600 11px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:.3rem}
+#refpop .rpbd p{margin:0 0 .4rem}
+#refpop .rpbd h2, #refpop .rpbd h3{font-size:1rem; margin:0 0 .35rem; border:0; padding:0}
+#refpop .rpbd figcaption{font-size:12.5px; margin:.4rem 0 0}
+#refpop .rpimg{display:block; max-width:100%; max-height:14rem; margin:0 auto; background:#fff; border-radius:4px}
+#refpop .rptable{overflow:auto; max-height:16rem}
+#refpop .rptable table{font-size:11.5px; margin:0}
+#refpop mjx-container[display="true"]{margin:.2rem 0 !important}
+#refpop .rpgo{display:inline-block; margin-top:.35rem; font:600 12px var(--ui)}
+#refpop ins.tc, #refpop del.tc, #refpop mark.tc{cursor:auto}
+.rpflash{animation:rpflash 1.6s ease}
+@keyframes rpflash{0%,50%{background:var(--note-bg)}100%{background:transparent}}
+
+/* ---- formula editor ---- */
+.editing main span.math:not(.tc span.math){cursor:pointer; border-radius:3px}
+.editing main span.math:not(.tc span.math):hover{background:var(--accent-soft)}
+span.math.mathediting{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+span.math.mathedited{outline:1.5px dashed var(--accent); outline-offset:2px; border-radius:3px}
+span.math.newmath{background:var(--ins-bg); border-radius:3px}
+#mathed{position:fixed; z-index:42; width:min(30rem, calc(100vw - 16px)); background:var(--edit-bg); border:1px solid var(--rule); border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2); padding:.55rem .7rem .5rem; font:12.5px/1.45 var(--ui)}
+#mathed.disp{width:min(40rem, calc(100vw - 16px))}
+#mathed .hd{display:flex; align-items:center; gap:.4rem; color:var(--muted)}
+#mathed .hd .acts{margin-left:auto}
+#mathed .medrow{display:flex; align-items:flex-start; gap:.25rem; margin-top:.35rem}
+#mathed.disp .medrow{flex-direction:column; align-items:stretch; gap:.1rem}
+#mathed.disp textarea{width:100%}
+#mathed .dl{font:13px/1.9 "JetBrains Mono", ui-monospace, Menlo, monospace; color:var(--muted); flex:none}
+#mathed textarea{flex:1; min-height:2rem; font:14px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; resize:none; padding:.3rem .45rem; white-space:pre-wrap}
+@media (pointer: coarse){ #mathed textarea{font-size:16px} }
+#mathed .medprev{min-height:1.6rem; margin:.45rem 0 .1rem; padding:.3rem .4rem; background:var(--bg); border-radius:6px; overflow-x:auto; text-align:center}
+#mathed .medprev mjx-container[display="true"]{margin:.2rem 0 !important}
+.diff.mono{font:12px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; white-space:pre-wrap}
+[hidden]{display:none !important}
+@media (max-width:560px){ #hint{display:none !important}  main,#panel{padding-left:.9rem; padding-right:.9rem} body{font-size:16px} }
+</style>
+<script>
+window.MathJax = { tex:{ inlineMath:[['\\(','\\)']], displayMath:[['\\[','\\]']] },
+  svg:{ fontCache:'global' }, options:{ enableMenu:false } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+<div id="bar"><div class="in">
+  <a id="home" class="ib" href="../../" title="Start page: papers and folders" aria-label="Start page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
+  <button id="toc" class="ib" type="button" title="Contents: jump to a section" aria-label="Contents"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12h-8M21 6H8M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/></svg></button>
+  <span id="fname"><b>$pagetitle$</b><span id="saved"> · $saved$</span></span>
+  <span class="seg"><button id="m-read" class="on" type="button" title="Read" aria-label="Read"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button><button id="m-edit" type="button" title="Edit" aria-label="Edit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></button></span>
+  <span class="seg"><button id="v-markup" class="on" type="button" title="Show changes" aria-label="Show changes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 10h6"/><path d="M12 7v6"/><path d="M9 17h6"/></svg></button><button id="v-final" type="button" title="Final: all changes accepted" aria-label="Final"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></button><button id="v-original" type="button" title="Original: all changes rejected" aria-label="Original"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></span>
+  <label id="trk" class="ib" title="Track changes: write edits as \added / \deleted / \replaced marks"><input type="checkbox" id="track" checked aria-label="Track changes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="rec" cx="12" cy="12" r="4"/></svg></label>
+  <span class="sp"></span>
+  <button id="who" class="ib" type="button" title="Author for new changes" aria-label="Author"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><b id="whoid"></b></button>
+  <button id="share" class="ib" type="button" title="Open on another device (QR code)" aria-label="Open on another device"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M21 14v.01M14 21h.01M17 21h4v-4"/></svg></button>
+  <button id="pend" class="ib" type="button" title="No unsaved changes" aria-label="Unsaved changes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span id="pendn"></span></button>
+  <button id="save" class="ib pri" type="button" disabled title="Save to .tex (⌘S)" aria-label="Save to .tex"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8"/><path d="M7 21v-7h10v7"/></svg></button>
+  <span id="status">Ready</span>
+</div></div>
+<div id="panel" hidden><div class="box"></div></div>
+<main>
+<h1 class="title">$title$</h1>
+$for(author)$<p class="author">$author$</p>$endfor$
+$if(abstract)$
+<section class="abstract"><h2>Abstract</h2>
+$abstract$
+</section>
+$endif$
+$body$
+</main>
+<div id="menu" hidden></div>
+<button id="selbtn" type="button" hidden>+ Comment</button>
+<div id="authorbox" hidden><div class="card"><div class="hd"><span class="tag">Author for new changes</span></div><div class="formrow" style="justify-content:flex-start"><input id="a-id" placeholder="Initials, e.g. KN" size="8"><input id="a-name" placeholder="Name (optional)" size="18"><button class="btn pri" id="a-ok" type="button">OK</button></div></div></div>
+<div id="sharebox" hidden><div class="card"><div class="hd"><span class="tag">Open on another device</span><span class="acts"><button class="lnk" id="share-x" type="button">Close</button></span></div><div id="share-body"></div></div></div>
+<div id="sheetbg" hidden></div>
+<div id="sheet" hidden role="dialog" aria-modal="true"></div>
+<div id="tocbox" hidden></div>
+<div id="banner" hidden></div>
+<div id="toast" role="status"></div>
+<!--TEXSRC-->
+<!--APPJS-->
+</body>
+</html>

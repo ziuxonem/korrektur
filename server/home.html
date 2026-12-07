@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korrektur</title>
+<style>
+:root{--bg:#fbfaf7; --side:#f3f0ea; --fg:#1f1d1a; --muted:#7a756c; --rule:#e4e0d8; --accent:#2d5b8a; --hover:#ebe7df; --sel:#dfe8f2; --card:#fff;
+  --ui:Inter, -apple-system, system-ui, sans-serif}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1b1a18; --side:#211f1c; --fg:#e7e3db; --muted:#9a948a; --rule:#34312c; --accent:#8db8e8; --hover:#2a2824; --sel:#243447; --card:#24221f}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 var(--ui); display:flex; overflow:hidden}
+button{font:inherit; color:inherit}
+a{color:var(--accent); text-decoration:none}
+.i{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none}
+/* ---- explorer ---- */
+.side{width:300px; flex:none; background:var(--side); border-right:1px solid var(--rule); display:flex; flex-direction:column; min-height:0}
+.sidehd{display:flex; align-items:center; gap:.3rem; padding:.7rem .6rem .5rem .9rem; font:600 11px var(--ui); letter-spacing:.08em; color:var(--muted)}
+.inapp .drag{height:14px}
+.sidehd .t{flex:1}
+.ib{border:0; background:none; border-radius:5px; padding:.25rem; cursor:pointer; color:var(--muted); display:inline-flex}
+.ib:hover{background:var(--hover); color:var(--fg)}
+.ws{padding:.15rem .9rem .45rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ws small{display:block; font-weight:400; color:var(--muted); font-size:11.5px; overflow:hidden; text-overflow:ellipsis}
+#tree{flex:1; overflow:auto; padding:.2rem 0 1rem; font-size:13px}
+.row{display:flex; align-items:center; gap:.3rem; padding:.18rem .6rem; cursor:pointer; white-space:nowrap; user-select:none; -webkit-user-select:none; border-radius:0}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--sel)}
+.row .chev{width:14px; height:14px; transition:transform .12s; color:var(--muted)}
+.row.open > .chev{transform:rotate(90deg)}
+.row .sp14{width:14px; flex:none}
+.row .nm{overflow:hidden; text-overflow:ellipsis}
+.row .ft{color:var(--accent)}
+.row .dt{color:#c9a227}
+.row .live{width:6px; height:6px; border-radius:50%; background:#1f7a3d; flex:none; margin-left:.2rem}
+.empty{color:var(--muted); padding:.3rem .9rem; font-size:12.5px}
+/* ---- welcome ---- */
+.main{flex:1; min-width:0; overflow:auto}
+.drag{height:38px}
+.wrap{max-width:46rem; margin:0 auto; padding:2.2rem 2rem 4rem}
+h1{font-size:2rem; font-weight:600; margin:0; letter-spacing:-.01em}
+.lead{color:var(--muted); margin:.2rem 0 2rem}
+h2{font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:1.8rem 0 .5rem; font-weight:600}
+.start{display:flex; flex-wrap:wrap; gap:.5rem}
+.start button{display:inline-flex; align-items:center; gap:.45rem; border:1px solid var(--rule); background:var(--card); border-radius:8px; padding:.5rem .8rem; cursor:pointer}
+.start button:hover{border-color:var(--accent)}
+.list{background:var(--card); border:1px solid var(--rule); border-radius:10px; overflow:hidden}
+.item{display:flex; gap:.7rem; align-items:center; padding:.6rem .9rem; border-top:1px solid var(--rule); color:var(--fg); cursor:pointer}
+.item:first-child{border-top:0}
+.item:hover{background:var(--hover)}
+.item .tx{min-width:0; flex:1}
+.item .nm{font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.item .sub{color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.hint{color:var(--muted); font-size:12.5px; margin-top:2rem}
+.only-app{display:none} .inapp .only-app{display:inline-flex}
+@media (max-width:720px){
+  body{flex-direction:column; overflow:auto; height:auto}
+  .side{width:auto; border-right:0; border-bottom:1px solid var(--rule); max-height:55vh}
+  .main{overflow:visible}
+  .wrap{padding:1.2rem 1rem 3rem}
+  .drag{display:none}
+}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="sidehd" data-drag>
+    <span class="t">EXPLORER</span>
+    <button class="ib" id="up" type="button" title="Parent folder" aria-label="Parent folder"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+    <button class="ib only-app" id="openfolder2" type="button" title="Open folder…" aria-label="Open folder"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <button class="ib" id="refresh" type="button" title="Refresh" aria-label="Refresh"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+  </div>
+  <div class="ws" id="ws"></div>
+  <div id="tree" role="tree"></div>
+</aside>
+<main class="main">
+  <div class="drag" data-drag></div>
+  <div class="wrap">
+    <h1>Korrektur</h1>
+    <p class="lead">Read, edit and comment on LaTeX papers, with tracked changes written into the .tex.</p>
+    <div class="start only-app" style="display:none" id="start">
+      <button type="button" id="openfile"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Open File…</button>
+      <button type="button" id="openfolder"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open Folder…</button>
+    </div>
+    <h2>Recent papers</h2>
+    <div class="list" id="recent"></div>
+    <h2>Recent folders</h2>
+    <div class="list" id="folders"></div>
+    <p class="hint">Click a folder in the explorer to expand it, double-click to make it the explorer's top folder. Click a .tex file to open it.</p>
+  </div>
+</main>
+<script>
+(function(){
+"use strict";
+var DATA = /*DATA*/null;
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var inapp=false;
+// Korrektur used to be called TEdit: carry its unsaved edits and settings over, once
+try{ var oldKeys=[]; for(var i=0;i<localStorage.length;i++){ var k0=localStorage.key(i); if(k0 && k0.indexOf('tedit:')===0) oldKeys.push(k0); }
+  oldKeys.forEach(function(k0){ var nk='korrektur:'+k0.slice(6); if(localStorage.getItem(nk)===null) localStorage.setItem(nk, localStorage.getItem(k0)); localStorage.removeItem(k0); }); }catch(e){}
+try{ if(/[?&]app=1/.test(location.search)) sessionStorage.setItem('korrektur:app','1'); inapp=!!sessionStorage.getItem('korrektur:app'); }catch(e){ inapp=/[?&]app=1/.test(location.search); }
+if(inapp){ document.body.classList.add('inapp'); $('#start').style.display=''; }
+var native = window.webkit && webkit.messageHandlers && webkit.messageHandlers.korrektur;
+function send(m){ if(native) native.postMessage(m); }
+function short(p){ return p.indexOf(DATA.home)===0 ? '~'+p.slice(DATA.home.length) : p; }
+function openUrl(p){ return 'open?path='+encodeURIComponent(p)+(inapp?'&app=1':''); }
+function folderUrl(p){ return './?folder='+encodeURIComponent(p)+(inapp?'&app=1':''); }
+var I = {
+  chev:'<svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  dir:'<svg class="i dt" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  tex:'<svg class="i ft" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>'
+};
+
+/* ---- explorer tree ---- */
+var ws=DATA.folder;
+$('#ws').innerHTML=esc(ws.split('/').pop()||ws)+'<small>'+esc(short(ws))+'</small>';
+$('#ws').title=ws;
+function load(dir){ return fetch('api/list?dir='+encodeURIComponent(dir)).then(function(r){ return r.json(); }); }
+function rowsFor(list, depth){
+  var frag=document.createDocumentFragment();
+  if(!list.items.length){ var e=document.createElement('div'); e.className='empty'; e.style.paddingLeft=(0.9+depth*0.9)+'rem'; e.textContent='No folders or .tex files'; frag.appendChild(e); }
+  list.items.forEach(function(it){
+    var r=document.createElement('div'); r.className='row'; r.setAttribute('role','treeitem');
+    r.style.paddingLeft=(0.6+depth*0.9)+'rem'; r.dataset.path=it.path; r.dataset.type=it.type; r.title=it.path;
+    r.innerHTML=(it.type==='dir'?I.chev+I.dir:'<span class="sp14"></span>'+I.tex)+'<span class="nm">'+esc(it.name)+'</span>'+(it.open?'<span class="live" title="open"></span>':'');
+    r._depth=depth;
+    frag.appendChild(r);
+  });
+  return frag;
+}
+function render(){
+  var tree=$('#tree'); tree.innerHTML='<div class="empty">Loading…</div>';
+  load(ws).then(function(list){ tree.innerHTML=''; tree.appendChild(rowsFor(list, 0)); restoreOpen(); })
+          .catch(function(){ tree.innerHTML='<div class="empty">Could not list this folder.</div>'; });
+}
+var OPENKEY='korrektur:open:'+ws, openDirs={};
+try{ openDirs=JSON.parse(localStorage.getItem(OPENKEY)||'{}'); }catch(e){}
+function saveOpen(){ try{ localStorage.setItem(OPENKEY, JSON.stringify(openDirs)); }catch(e){} }
+function toggle(r, force){
+  var open = force!=null ? force : !r.classList.contains('open');
+  var kids=r.nextElementSibling && r.nextElementSibling.classList.contains('kids') ? r.nextElementSibling : null;
+  if(!open){ r.classList.remove('open'); if(kids) kids.remove(); delete openDirs[r.dataset.path]; saveOpen(); return Promise.resolve(); }
+  r.classList.add('open'); openDirs[r.dataset.path]=1; saveOpen();
+  var box=document.createElement('div'); box.className='kids'; r.parentNode.insertBefore(box, r.nextSibling);
+  return load(r.dataset.path).then(function(list){ box.appendChild(rowsFor(list, r._depth+1)); return box; });
+}
+function restoreOpen(){
+  // reopen the folders that were open last time, top down
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#tree .row[data-type="dir"]'));
+  rows.forEach(function(r){ if(openDirs[r.dataset.path] && !r.classList.contains('open')) toggle(r, true).then(function(){ restoreOpen(); }); });
+}
+$('#tree').addEventListener('click', function(e){
+  var r=e.target.closest('.row'); if(!r) return;
+  document.querySelectorAll('#tree .row.sel').forEach(function(x){ x.classList.remove('sel'); }); r.classList.add('sel');
+  if(r.dataset.type==='dir') toggle(r); else location.href=openUrl(r.dataset.path);
+});
+$('#tree').addEventListener('dblclick', function(e){
+  var r=e.target.closest('.row'); if(r && r.dataset.type==='dir') location.href=folderUrl(r.dataset.path);
+});
+$('#up').onclick=function(){ if(DATA.parent) location.href=folderUrl(DATA.parent); };
+$('#up').disabled=!DATA.parent; if(!DATA.parent) $('#up').style.opacity=.35;
+$('#refresh').onclick=render;
+render();
+
+/* ---- recent ---- */
+function item(href, icon, name, sub, live){
+  return '<a class="item" href="'+esc(href)+'">'+icon+'<span class="tx"><div class="nm">'+esc(name)+(live?' <span class="live" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#1f7a3d;vertical-align:2px"></span>':'')+'</div><div class="sub">'+esc(sub)+'</div></span></a>';
+}
+$('#recent').innerHTML = DATA.recent.length ? DATA.recent.map(function(r){ return item(openUrl(r.path), I.tex, r.name, short(r.dir)+(r.when?' · '+r.when:''), r.open); }).join('')
+  : '<div class="empty" style="padding:.7rem .9rem">No papers yet. Pick a .tex file in the explorer.</div>';
+$('#folders').innerHTML = DATA.folders.length ? DATA.folders.map(function(f){ return item(folderUrl(f), I.dir, f.split('/').pop()||f, short(f)); }).join('')
+  : '<div class="empty" style="padding:.7rem .9rem">None yet.</div>';
+
+/* ---- Mac app: open dialogs and window dragging ---- */
+$('#openfile').onclick=function(){ send({cmd:'openFile'}); };
+$('#openfolder').onclick=$('#openfolder2').onclick=function(){ send({cmd:'openFolder'}); };
+function postDrag(){
+  if(!native) return;
+  var drag=[], holes=[];
+  document.querySelectorAll('[data-drag]').forEach(function(el){
+    var r=el.getBoundingClientRect(); if(r.width && r.height) drag.push([r.left, r.top, r.width, r.height]);
+    el.querySelectorAll('a, button, input, label, select, textarea').forEach(function(x){ var q=x.getBoundingClientRect(); if(q.width) holes.push([q.left, q.top, q.width, q.height]); });
+  });
+  send({cmd:'drag', drag:drag, holes:holes});
+}
+window.addEventListener('resize', postDrag); setTimeout(postDrag, 50); setTimeout(postDrag, 600);
+})();
+</script>
+</body>
+</html>
